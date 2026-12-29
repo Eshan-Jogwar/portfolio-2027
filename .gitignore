@@ -10,3 +10,9 @@ public/walkthrough-preview.jpg
 .env
 .env.*
 !.env.example
+
+# Original JPEGs and unused previews
+image-originals/
+public/eminent-login.webp
+public/portfolio-preview.webp
+public/walkthrough-preview.webp
