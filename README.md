@@ -9,7 +9,7 @@ I'm a computer science student at IIIT Nagpur, interested in the whole journey f
 - 🌬️ **Eminent** — a workspace for organising wind turbine blade inspection photos and findings.
 - 🎲 **[LandGrab](https://e7j6h.aiccloud.online/)** — a multiplayer property-trading game powered by a Go engine and WebSockets.
 - 📱 **[Class Connect](https://class-connect-chi.vercel.app/)** — a QR-based attendance workflow adopted by a professor at my college.
-- ⚡ **[Digital Electronics Visualizer](https://de-visualizer.vercel.app/)** — an interactive canvas for building and exploring logic circuits.
+- ⚡ **[Digital Electronics Visualizer](https://circuits.eshanjogwar.in/)** — an interactive canvas for building and exploring logic circuits.
 
 ### Outside my own projects
 
