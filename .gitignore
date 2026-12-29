@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.agents/
+.codex/
+.aws/
+library-read-*/
+public/eminent-login.jpg
+public/portfolio-preview.jpg
+public/walkthrough-preview.jpg
+.env
+.env.*
+!.env.example
