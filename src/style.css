@@ -24,11 +24,10 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}a:focus-visible{outline:3px solid 
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-new .reveal-visible { animation-duration: .8s; }
-  .hero-new .portrait.reveal-visible { animation-duration: .7s; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-new .portrait.reveal-pending { opacity: 0; transform: none; filter: blur(8px); }
-  .hero-new .portrait.reveal-visible { animation: portrait-clarify .7s ease-out both; }
+  img.image-reveal-pending { opacity: 0; filter: blur(8px); }
+  img.image-revealed { animation: portrait-clarify .7s ease-out both; }
   @keyframes portrait-clarify {
     from { opacity: 0; filter: blur(8px); }
     to { opacity: 1; filter: blur(0); }

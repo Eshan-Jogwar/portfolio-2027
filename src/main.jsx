@@ -33,13 +33,36 @@ const walkthroughs = {
   {image:'/attendance-result.webp?v=2',title:'See attendance arrive',text:'After a student scans the session QR code and marks attendance, the instructor’s screen updates the attendance count and enables a CSV export. This capture shows the count after a test scan.',alt:'Full attendance session screen with the QR code and one recorded attendance'}
  ]
 };
+// Remember images revealed during this visit, even when a route unmounts them.
+const revealedImages = new Set();
 function LoadingImage({src, ...props}) {
   const [loading, setLoading] = useState(true);
   const imageRef = useRef(null);
   useEffect(() => {
     const image = imageRef.current;
+    image?.classList.remove('image-revealed');
     setLoading(!(image && image.complete));
   }, [src]);
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image || loading || !image.naturalWidth || revealedImages.has(src)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    image.classList.add('image-reveal-pending');
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      image.classList.remove('image-reveal-pending');
+      if (!revealedImages.has(src)) {
+        revealedImages.add(src);
+        image.classList.add('image-revealed');
+      }
+      observer.disconnect();
+    }, {threshold: 0, rootMargin: '0px 0px -24px 0px'});
+    observer.observe(image);
+    return () => {
+      observer.disconnect();
+      image.classList.remove('image-reveal-pending');
+    };
+  }, [src, loading]);
   return <><img {...props} ref={imageRef} src={src} data-image-loading={loading ? 'true' : undefined} onLoad={() => setLoading(false)} onError={() => setLoading(false)}/>{loading && <span className="image-spinner" aria-hidden="true"/>}</>;
 }
 function Walkthrough({project}) { const items=walkthroughs[project.id] || []; return <section className="walkthrough wrap"><div className="walkthrough-head"><span className="eyebrow">A CLOSER LOOK</span><h2>How it <i>works.</i></h2><p>A look at the product and the decisions behind it.</p></div><div className="walkthrough-list">{items.map((item,i)=><section className="walkthrough-item" key={item.title}><div className="walkthrough-copy"><span className="eyebrow">0{i+1} / {project.name.toUpperCase()}</span><h3>{item.title}</h3><p>{item.text}</p></div><figure><LoadingImage loading="lazy" src={item.image} alt={item.alt}/><figcaption>{item.alt}</figcaption></figure></section>)}</div></section> }
@@ -87,7 +110,9 @@ function useScrollReveals(pathname) {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const elements = [...document.querySelectorAll(revealTargets)]
       // A figure and its caption are one visual unit; avoid nested reveals.
-      .filter(element => !element.parentElement.closest('figure, .contribution-example'));
+      .filter(element => !element.parentElement.closest('figure, .contribution-example'))
+      // Images have their own blur reveal, rather than a second reveal on their container.
+      .filter(element => !element.matches('figure:has(img), .detail-visual:has(img)'));
     let observer;
     const reset = () => {
       observer?.disconnect();
