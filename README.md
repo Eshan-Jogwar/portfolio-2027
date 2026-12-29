@@ -29,3 +29,11 @@ I've contributed to open source, including a [merged fix in GORM](https://github
 bun install
 bun run dev
 ```
+
+### Search and deployment
+
+The production build pre-renders the homepage, work and about pages, project pages, and attendance guides. It generates `dist/sitemap.xml` from the route list in `src/seo.js`; add any new standalone routes there so they receive metadata and appear in the sitemap. Project detail routes are generated from `src/projects.js`. `public/robots.txt` points crawlers to the sitemap. Run `bun run build` and `bun run preview` to inspect the production output locally.
+
+The canonical domain is `https://eshanjogwar.in`. The live apex domain was observed redirecting to `www.eshanjogwar.in`; in Vercel, make the apex domain primary and redirect the www domain to it before submitting the site. Verify the live HTTPS URLs, sitemap, and redirects after deploying.
+
+In Google Search Console, add a domain property for `eshanjogwar.in` and complete the DNS TXT verification if prompted (or use a URL-prefix property and a supported verification method). Submit `https://eshanjogwar.in/sitemap.xml` under Sitemaps. Use URL Inspection to test the live homepage and request indexing. Google controls if and when pages are indexed.
