@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Lenis from 'lenis';
-import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
+import {animate, AnimatePresence, inView, motion, useInView, useReducedMotion} from 'motion/react';
 import 'lenis/dist/lenis.css';
 import {createRoot, hydrateRoot} from 'react-dom/client';
 import {BrowserRouter, Link, useLocation} from 'react-router-dom';
@@ -51,27 +51,37 @@ function LoadingImage({src, ...props}) {
   const imageRef = useRef(null);
   useEffect(() => {
     const image = imageRef.current;
-    image?.classList.remove('image-revealed');
     setLoading(!(image && image.complete));
   }, [src]);
   useEffect(() => {
     const image = imageRef.current;
     if (!image || loading || !image.naturalWidth || revealedImages.has(src)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-    image.classList.add('image-reveal-pending');
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      image.classList.remove('image-reveal-pending');
-      if (!revealedImages.has(src)) {
-        revealedImages.add(src);
-        image.classList.add('image-revealed');
-      }
-      observer.disconnect();
-    }, {threshold: 0, rootMargin: '0px 0px -24px 0px'});
-    observer.observe(image);
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches || !('IntersectionObserver' in window)) return;
+    const rect = image.getBoundingClientRect();
+    if (rect.top >= window.innerHeight || rect.bottom <= 0) {
+      image.style.opacity = '0';
+      image.style.filter = 'blur(8px)';
+    }
+    let animation;
+    const stop = inView(image, () => {
+      revealedImages.add(src);
+      animation = animate(image, {opacity: [0, 1], filter: ['blur(8px)', 'blur(0px)']}, {duration: 0.7, ease: 'easeOut'});
+    }, {margin: '0px 0px -24px 0px'});
+    const showImmediately = () => {
+      if (!preference.matches) return;
+      stop();
+      animation?.cancel();
+      image.style.removeProperty('opacity');
+      image.style.removeProperty('filter');
+    };
+    preference.addEventListener('change', showImmediately);
     return () => {
-      observer.disconnect();
-      image.classList.remove('image-reveal-pending');
+      stop();
+      animation?.cancel();
+      preference.removeEventListener('change', showImmediately);
+      image.style.removeProperty('opacity');
+      image.style.removeProperty('filter');
     };
   }, [src, loading]);
   const [width, height] = imageDimensions[src.split('?')[0]] || [1280, 720];
@@ -106,23 +116,16 @@ function HeroShader() {
 function Home(){
  const reducedMotion = useReducedMotion();
  const [active, setActive] = useState(0);
- const [showcaseVisible, setShowcaseVisible] = useState(false);
  const [pageVisible, setPageVisible] = useState(true);
  const [selectionCount, setSelectionCount] = useState(0);
  const showcaseRef = useRef(null);
+ const showcaseVisible = useInView(showcaseRef, {amount: 0.1});
  const manualPauseUntil = useRef(0);
  useEffect(() => {
   const updateVisibility = () => setPageVisible(!document.hidden);
   updateVisibility();
   document.addEventListener('visibilitychange', updateVisibility);
-  const element = showcaseRef.current;
-  if (!element || !('IntersectionObserver' in window)) {
-   setShowcaseVisible(true);
-   return () => document.removeEventListener('visibilitychange', updateVisibility);
-  }
-  const observer = new IntersectionObserver(([entry]) => setShowcaseVisible(entry.isIntersecting), {threshold: 0.1});
-  observer.observe(element);
-  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', updateVisibility); };
+  return () => document.removeEventListener('visibilitychange', updateVisibility);
  }, []);
  useEffect(() => {
   if (!showcaseVisible || !pageVisible) return;
@@ -200,32 +203,41 @@ function useScrollReveals(pathname) {
       .filter(element => !element.parentElement.closest('figure, .contribution-example'))
       // Images have their own blur reveal, rather than a second reveal on their container.
       .filter(element => !element.matches('figure:has(img), .detail-visual:has(img)'));
-    let observer;
+    let cleanupAnimations = () => {};
     const reset = () => {
-      observer?.disconnect();
-      elements.forEach(element => element.classList.remove('reveal-pending', 'reveal-visible'));
+      cleanupAnimations();
       if (preference.matches || !('IntersectionObserver' in window)) return;
-      observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.remove('reveal-pending');
-          entry.target.classList.add('reveal-visible');
-          observer.unobserve(entry.target);
-        });
-      }, {threshold: 0, rootMargin: '0px 0px -24px 0px'});
-      elements.forEach(element => {
-        // Never hide content already visible, including after route or preference changes.
+      const cleanups = elements.map(element => {
         const rect = element.getBoundingClientRect();
-        if (rect.top >= window.innerHeight || rect.bottom <= 0) element.classList.add('reveal-pending');
-        observer.observe(element);
+        const hidden = rect.top >= window.innerHeight || rect.bottom <= 0;
+        if (hidden) {
+          element.style.opacity = '0';
+          element.style.transform = 'translateY(16px)';
+        }
+        let animation;
+        let revealed = false;
+        const reveal = () => {
+          if (revealed) return;
+          revealed = true;
+          animation = animate(element, {opacity: [hidden ? 0 : 1, 1], y: [hidden ? 16 : 0, 0]}, {duration: hidden ? 0.42 : 0, ease: [0.22, 1, 0.36, 1]});
+        };
+        const stop = inView(element, reveal, {margin: '0px 0px -24px 0px'});
+        element.addEventListener('focusin', reveal);
+        return () => {
+          stop();
+          animation?.cancel();
+          element.removeEventListener('focusin', reveal);
+          element.style.removeProperty('opacity');
+          element.style.removeProperty('transform');
+        };
       });
+      cleanupAnimations = () => cleanups.forEach(cleanup => cleanup());
     };
     reset();
     preference.addEventListener('change', reset);
     return () => {
-      observer?.disconnect();
+      cleanupAnimations();
       preference.removeEventListener('change', reset);
-      elements.forEach(element => element.classList.remove('reveal-pending', 'reveal-visible'));
     };
   }, [pathname]);
 }

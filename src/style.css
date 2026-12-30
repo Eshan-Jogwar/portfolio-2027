@@ -15,24 +15,6 @@ h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}a:focus-visible{outline:3px solid 
 .open-source-work{border-top:1px solid #c9cbbf;padding:5rem 0 1rem}.open-source-intro{max-width:44rem;margin-bottom:3.5rem}.open-source-intro h2{font-size:clamp(2rem,4vw,3.25rem);letter-spacing:-.03em;line-height:1.15;margin:1rem 0}.open-source-intro h2 span{color:#ad4d34}.open-source-intro p,.contribution-story p,.contribution-example p{font-size:1rem;line-height:1.7;color:#596459}.contribution-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(2rem,5vw,5rem);align-items:start}.contribution-meta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.75rem;letter-spacing:.05em;font-weight:700;color:#606c60}.contribution-story h3{font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.2;letter-spacing:-.025em;margin:1.25rem 0}.contribution-story code{font-size:.9em;background:#e3e7de;padding:.1em .3em;border-radius:.2em;overflow-wrap:anywhere}.contribution-example{background:#e3e7de;padding:clamp(1.25rem,3vw,2.25rem);min-width:0}.example-label{font-size:.75rem;letter-spacing:.06em;font-weight:700;color:#596459}.contribution-example pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;line-height:1.65;margin:1.5rem 0;color:#273a2d}.contribution-example p{margin-bottom:0}@media(max-width:700px){.open-source-work{padding-top:3.5rem}.open-source-intro{margin-bottom:2rem}.contribution-layout{grid-template-columns:1fr}.contribution-story .work-actions{gap:1rem}}
 .contact-list{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-top:2rem}.contact-list a{border-bottom:1px solid #a8b2a4;padding-bottom:.45rem;font-size:.95rem}.contact-list a:hover{color:#dfa78a}@media(max-width:700px){header{height:auto;min-height:72px;gap:1rem;flex-wrap:wrap;padding:1rem 6%}nav{gap:12px;flex-wrap:wrap}nav span{margin-left:2px}.contact-list{flex-direction:column;align-items:flex-start}}
 
-/* One quick reveal when content first enters the viewport. */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal-pending { opacity: 0; transform: translateY(16px); }
-  .reveal-visible { animation: reveal-in .42s cubic-bezier(.22, 1, .36, 1) both; }
-  .reveal-pending:focus-within { opacity: 1; transform: none; }
-  @keyframes reveal-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .hero-new .reveal-visible { animation-duration: .8s; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  img.image-reveal-pending { opacity: 0; filter: blur(8px); }
-  img.image-revealed { animation: portrait-clarify .7s ease-out both; }
-  @keyframes portrait-clarify {
-    from { opacity: 0; filter: blur(8px); }
-    to { opacity: 1; filter: blur(0); }
-  }
-}
 /* Keep the image's normal layout while its loading indicator is visible. */
 :has(> .image-spinner){position:relative}
 img[data-image-loading="true"]{opacity:0}
