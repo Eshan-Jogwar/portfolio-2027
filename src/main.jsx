@@ -76,36 +76,68 @@ function FadeIn({children, className=''}) {
   const reduced = useReducedMotion();
   return <motion.div className={className} initial={reduced ? false : {opacity:0, y:24, filter:'blur(8px)'}} whileInView={{opacity:1, y:0, filter:'blur(0px)'}} viewport={{once:true, amount:0.15}} transition={{duration:0.75, ease:[0.22,1,0.36,1]}}>{children}</motion.div>;
 }
+function HeroShader() {
+ const canvasRef = useRef(null);
+ useEffect(() => {
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let cancelled = false, stop = () => {};
+  const start = async () => {
+   stop(); stop = () => {};
+   if (preference.matches) return;
+   const {startHeroShader} = await import('./hero-shader.js');
+   if (!cancelled && !preference.matches && canvasRef.current) stop = startHeroShader(canvasRef.current);
+  };
+  start(); preference.addEventListener('change', start);
+  return () => { cancelled = true; preference.removeEventListener('change', start); stop(); };
+ }, []);
+ return <canvas ref={canvasRef} className="hero-shader" aria-hidden="true"/>;
+}
 function Home(){
  const reducedMotion = useReducedMotion();
  const [active, setActive] = useState(0);
- const [rotationDelay, setRotationDelay] = useState(5000);
+ const [showcaseVisible, setShowcaseVisible] = useState(false);
+ const [pageVisible, setPageVisible] = useState(true);
  const [selectionCount, setSelectionCount] = useState(0);
+ const showcaseRef = useRef(null);
+ const manualPauseUntil = useRef(0);
  useEffect(() => {
-  const timer = window.setTimeout(() => {
-   setActive(current => (current + 1) % projects.length);
-   setRotationDelay(5000);
-  }, rotationDelay);
+  const updateVisibility = () => setPageVisible(!document.hidden);
+  updateVisibility();
+  document.addEventListener('visibilitychange', updateVisibility);
+  const element = showcaseRef.current;
+  if (!element || !('IntersectionObserver' in window)) {
+   setShowcaseVisible(true);
+   return () => document.removeEventListener('visibilitychange', updateVisibility);
+  }
+  const observer = new IntersectionObserver(([entry]) => setShowcaseVisible(entry.isIntersecting), {threshold: 0.1});
+  observer.observe(element);
+  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', updateVisibility); };
+ }, []);
+ useEffect(() => {
+  if (!showcaseVisible || !pageVisible) return;
+  const delay = Math.max(5000, manualPauseUntil.current - Date.now());
+  const timer = window.setTimeout(() => setActive(current => (current + 1) % projects.length), delay);
   return () => window.clearTimeout(timer);
- }, [active, rotationDelay, selectionCount]);
+ }, [active, showcaseVisible, pageVisible, selectionCount]);
  const selectProject = (index) => {
+  manualPauseUntil.current = Date.now() + 60000;
   setActive(index);
-  setRotationDelay(60000);
   setSelectionCount(count => count + 1);
  };
  const project = projects[active];
  return <div className="experiment-home">
   <section className="profound-hero wrap">
+   <HeroShader/>
    <FadeIn className="hero-content"><span className="availability"><span/> SOFTWARE DEVELOPER · INDIA</span><h1>Software built for<br/><span>real people.</span></h1><p>Hi, I’m Eshan. I turn ideas into useful software, from interactive experiences to the systems behind them.</p><div className="hero-actions"><a className="hero-button" href="#selected-work">Explore my work <span>↗</span></a><Link className="hero-secondary" to="/about">A little about me <span>↗</span></Link></div></FadeIn>
    <div className="hero-foot"><span>INDEPENDENT BUILDER & DEVELOPER</span><span>SCROLL TO EXPLORE ↓</span></div>
   </section>
-  <section className="showcase wrap" id="selected-work"><FadeIn className="showcase-heading"><span className="eyebrow">SELECTED WORK / 01—04</span><h2>Ideas are only the beginning.</h2><p>A closer look at the products I’ve built and the problems they solve.</p></FadeIn>
+  <section className="showcase wrap" id="selected-work" ref={showcaseRef}><FadeIn className="showcase-heading"><span className="eyebrow">SELECTED WORK / 01—04</span><h2>Ideas are only the beginning.</h2><p>A closer look at the products I’ve built and the problems they solve.</p></FadeIn>
    <div className="showcase-tabs" role="group" aria-label="Featured projects">{projects.map((p,i)=><button key={p.id} aria-pressed={active===i} aria-controls="featured-project" id={'project-tab-'+i} onClick={()=>selectProject(i)}>{active===i && <motion.span className="showcase-tab-indicator" layoutId="showcase-tab-indicator" transition={reducedMotion ? {duration: 0} : {type: "spring", stiffness: 350, damping: 32}}/>}<span className="showcase-tab-label">{p.name}</span></button>)}</div>
    <div className="showcase-panel" id="featured-project" aria-labelledby={'project-tab-'+active}>
     <AnimatePresence mode="wait" initial={false}>
     <motion.div className="showcase-content" key={project.id} initial={reducedMotion ? {opacity: 0} : {opacity: 0, y: 12, filter: 'blur(4px)'}} animate={{opacity: 1, y: 0, filter: 'blur(0px)'}} exit={reducedMotion ? {opacity: 0} : {opacity: 0, y: -8, filter: 'blur(4px)'}} transition={{duration: reducedMotion ? 0.15 : 0.4, ease: 'easeInOut'}}>
     <div className="showcase-copy"><span className="eyebrow">{project.num} / {project.kind}</span><h3>{project.name}</h3><p>{project.desc}</p><span className="showcase-stack">{project.tags}</span><Link className="showcase-link" to={'/projects/'+project.id}>Explore the project <span>↗</span></Link></div>
-    <div className="showcase-screen"><div className="screen-bar"><div><i/><i/><i/></div><span>{project.name}</span><span>↗</span></div><img src={featuredImages[project.id]} alt={project.name+' application screenshot'}/></div>
+    <div className="showcase-screen"><div className="screen-bar"><div><i/><i/><i/></div><span>{project.name}</span><span>↗</span></div><img loading="lazy" src={featuredImages[project.id]} alt={project.name+' application screenshot'}/></div>
     </motion.div></AnimatePresence>
    </div><div className="showcase-more"><Link to="/work">See all projects <span>↗</span></Link></div>
   </section>
