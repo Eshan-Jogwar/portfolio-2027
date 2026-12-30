@@ -36,6 +36,16 @@ const walkthroughs = {
 };
 // Remember images revealed during this visit, even when a route unmounts them.
 const revealedImages = new Set();
+// Intrinsic dimensions reserve the right space before each image loads.
+const imageDimensions = {
+  '/eshan.webp': [200, 200],
+  '/blade.webp': [8064, 6048],
+  '/attendance-result.webp': [1111, 917],
+  '/eminent-search.webp': [1036, 917],
+  '/eminent-sides.webp': [1036, 917],
+  '/eminent-upload.webp': [1036, 917],
+  '/eminent-infrastructure.webp': [1036, 917],
+};
 function LoadingImage({src, ...props}) {
   const [loading, setLoading] = useState(true);
   const imageRef = useRef(null);
@@ -64,7 +74,8 @@ function LoadingImage({src, ...props}) {
       image.classList.remove('image-reveal-pending');
     };
   }, [src, loading]);
-  return <><img {...props} ref={imageRef} src={src} data-image-loading={loading ? 'true' : undefined} onLoad={() => setLoading(false)} onError={() => setLoading(false)}/>{loading && <span className="image-spinner" aria-hidden="true"/>}</>;
+  const [width, height] = imageDimensions[src.split('?')[0]] || [1280, 720];
+  return <><img width={width} height={height} {...props} ref={imageRef} src={src} data-image-loading={loading ? 'true' : undefined} onLoad={() => setLoading(false)} onError={() => setLoading(false)}/>{loading && <span className="image-spinner" aria-hidden="true"/>}</>;
 }
 function Walkthrough({project}) { const items=walkthroughs[project.id] || []; return <section className="walkthrough wrap"><div className="walkthrough-head"><span className="eyebrow">A CLOSER LOOK</span><h2>How it <i>works.</i></h2><p>A look at the product and the decisions behind it.</p></div><div className="walkthrough-list">{items.map((item,i)=><section className="walkthrough-item" key={item.title}><div className="walkthrough-copy"><span className="eyebrow">0{i+1} / {project.name.toUpperCase()}</span><h3>{item.title}</h3><p>{item.text}</p></div><figure><LoadingImage loading="lazy" src={item.image} alt={item.alt}/><figcaption>{item.alt}</figcaption></figure></section>)}</div></section> }
 

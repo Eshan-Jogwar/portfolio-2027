@@ -1,6 +1,6 @@
 import {projects} from './projects.js';
 
-export const siteUrl = 'https://eshanjogwar.in';
+export const siteUrl = 'https://www.eshanjogwar.in';
 const image = `${siteUrl}/social-share.webp`;
 const base = {
   '/': ['Eshan Jogwar | Software Developer & Builder', 'Explore software by Eshan Jogwar, a developer and IIIT Nagpur student building useful products with Go, React, Rust and more.'],
