@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Lenis from 'lenis';
+import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import 'lenis/dist/lenis.css';
 import {createRoot, hydrateRoot} from 'react-dom/client';
 import {BrowserRouter, Link, useLocation} from 'react-router-dom';
@@ -70,8 +71,50 @@ function Walkthrough({project}) { const items=walkthroughs[project.id] || []; re
 function Header(){const location=useLocation();return <header><Link className="logo" to="/">Eshan Jogwar<span>✳</span></Link><nav aria-label="Main navigation"><Link to="/">Home</Link><Link to="/work">Projects</Link><Link to="/about">About</Link><Link to={{pathname:location.pathname,hash:"#contact"}}>Contact <span>↗</span></Link></nav></header>}
 function Footer(){return <footer id="contact"><div className="footer-top"><span className="eyebrow light">CONTACT</span><h2>Let’s make something <i>useful.</i></h2><div className="contact-list"><a href="mailto:eshanjogwar2@gmail.com">eshanjogwar2@gmail.com ↗</a><a href="tel:+918200028093">+91 82000 28093 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/Eshan-Jogwar">GitHub ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/eshan-jogwar-365a13326">LinkedIn ↗</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Eshan Jogwar</span><span>Made with care in India.</span></div></footer>}
 function WorkCard({p}){return <Link to={'/projects/'+p.id} className={'project project-'+p.id}><div className="project-image">{p.image?<LoadingImage src={p.image} alt={p.id === "eminent" ? "Wind turbine blade inspection photograph" : `${p.name} application screenshot`}/>:<div className={'art art-'+p.id}><span>{p.id==='landgrab'?'↗':p.id==='attendance'?'✳':'◌'}</span><small>{p.name}</small></div>}<span className="project-arrow">↗</span></div><div className="project-meta"><span>{p.num} / {p.kind}</span><span>VIEW PROJECT ↗</span></div><h2>{p.name}</h2><p className="project-tagline">{p.title}</p><p>{p.desc}</p><p className="project-stack">{p.tags}</p></Link>}
-function Home(){return <><section className="hero hero-new wrap"><div className="intro-copy"><div className="eyebrow">SOFTWARE DEVELOPER · INDIA</div><h1>Software built<br/><i>for real people.</i></h1><p>Hi, I’m Eshan. I turn ideas into useful software, from interactive experiences to the systems behind them.</p><Link className="primary-link" to="/work">Explore my work <span>↗</span></Link></div><figure className="portrait"><LoadingImage src="/eshan.webp" alt="Eshan Jogwar outdoors"/><figcaption>ESHAN JOGWAR <span>✳</span> DEVELOPER &amp; BUILDER</figcaption></figure></section><AboutSection/></>}
-function AboutSection({standalone=false}){const Heading=standalone ? 'h1' : 'h2';return <section className="about wrap" id="about"><div className="about-label eyebrow">A LITTLE ABOUT ME <span>✳</span></div><div><Heading>Curious by nature.<br/><i>Builder by practice.</i></Heading><p>I’m a computer science student at IIIT Nagpur who enjoys turning ambiguous ideas into useful, working software. I care about the whole journey—from understanding a problem to building the systems and interfaces that solve it.</p><p>I work across frontend and backend, and I’m particularly interested in the decisions that make software clear, reliable and a pleasure to use.</p><p>Beyond my own projects, I’ve contributed to open source, including a merged fix to GORM’s update behaviour.</p><div className="about-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Eshan-Jogwar">GITHUB ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/eshan-jogwar-365a13326">LINKEDIN ↗</a></div></div></section>}
+const featuredImages = {eminent:'/eminent-sides.webp', landgrab:'/landgrab-board.webp', attendance:'/attendance-result.webp?v=2', circuits:'/circuit-xor-on.webp'};
+function FadeIn({children, className=''}) {
+  const reduced = useReducedMotion();
+  return <motion.div className={className} initial={reduced ? false : {opacity:0, y:24, filter:'blur(8px)'}} whileInView={{opacity:1, y:0, filter:'blur(0px)'}} viewport={{once:true, amount:0.15}} transition={{duration:0.75, ease:[0.22,1,0.36,1]}}>{children}</motion.div>;
+}
+function Home(){
+ const reducedMotion = useReducedMotion();
+ const [active, setActive] = useState(0);
+ const [rotationDelay, setRotationDelay] = useState(5000);
+ const [selectionCount, setSelectionCount] = useState(0);
+ useEffect(() => {
+  const timer = window.setTimeout(() => {
+   setActive(current => (current + 1) % projects.length);
+   setRotationDelay(5000);
+  }, rotationDelay);
+  return () => window.clearTimeout(timer);
+ }, [active, rotationDelay, selectionCount]);
+ const selectProject = (index) => {
+  setActive(index);
+  setRotationDelay(60000);
+  setSelectionCount(count => count + 1);
+ };
+ const project = projects[active];
+ return <div className="experiment-home">
+  <section className="profound-hero wrap">
+   <FadeIn className="hero-content"><span className="availability"><span/> SOFTWARE DEVELOPER · INDIA</span><h1>Software built for<br/><span>real people.</span></h1><p>Hi, I’m Eshan. I turn ideas into useful software, from interactive experiences to the systems behind them.</p><div className="hero-actions"><a className="hero-button" href="#selected-work">Explore my work <span>↗</span></a><Link className="hero-secondary" to="/about">A little about me <span>↗</span></Link></div></FadeIn>
+   <div className="hero-foot"><span>INDEPENDENT BUILDER & DEVELOPER</span><span>SCROLL TO EXPLORE ↓</span></div>
+  </section>
+  <section className="showcase wrap" id="selected-work"><FadeIn className="showcase-heading"><span className="eyebrow">SELECTED WORK / 01—04</span><h2>Ideas are only the beginning.</h2><p>A closer look at the products I’ve built and the problems they solve.</p></FadeIn>
+   <div className="showcase-tabs" role="group" aria-label="Featured projects">{projects.map((p,i)=><button key={p.id} aria-pressed={active===i} aria-controls="featured-project" id={'project-tab-'+i} onClick={()=>selectProject(i)}>{active===i && <motion.span className="showcase-tab-indicator" layoutId="showcase-tab-indicator" transition={reducedMotion ? {duration: 0} : {type: "spring", stiffness: 350, damping: 32}}/>}<span className="showcase-tab-label">{p.name}</span></button>)}</div>
+   <div className="showcase-panel" id="featured-project" aria-labelledby={'project-tab-'+active}>
+    <AnimatePresence mode="wait" initial={false}>
+    <motion.div className="showcase-content" key={project.id} initial={reducedMotion ? {opacity: 0} : {opacity: 0, y: 12, filter: 'blur(4px)'}} animate={{opacity: 1, y: 0, filter: 'blur(0px)'}} exit={reducedMotion ? {opacity: 0} : {opacity: 0, y: -8, filter: 'blur(4px)'}} transition={{duration: reducedMotion ? 0.15 : 0.4, ease: 'easeInOut'}}>
+    <div className="showcase-copy"><span className="eyebrow">{project.num} / {project.kind}</span><h3>{project.name}</h3><p>{project.desc}</p><span className="showcase-stack">{project.tags}</span><Link className="showcase-link" to={'/projects/'+project.id}>Explore the project <span>↗</span></Link></div>
+    <div className="showcase-screen"><div className="screen-bar"><div><i/><i/><i/></div><span>{project.name}</span><span>↗</span></div><img src={featuredImages[project.id]} alt={project.name+' application screenshot'}/></div>
+    </motion.div></AnimatePresence>
+   </div><div className="showcase-more"><Link to="/work">See all projects <span>↗</span></Link></div>
+  </section>
+  <section className="statement wrap"><FadeIn><span className="eyebrow">THE APPROACH</span><h2>From the first idea to the details that make it work.</h2><p>I enjoy building the whole thing: understanding the problem, shaping the interface, and engineering the systems underneath.</p></FadeIn></section>
+  <section className="capabilities wrap"><FadeIn className="capabilities-head"><span className="eyebrow">WHAT I DO</span><h2>Built with curiosity.<br/>Made to be useful.</h2></FadeIn><div className="capability-grid"><FadeIn className="capability"><span>01 / INTERFACES</span><h3>Make it clear.</h3><p>Thoughtful interfaces that make complex workflows easier to understand and use.</p><div className="capability-visual visual-interface"><div/><div/><div/></div></FadeIn><FadeIn className="capability"><span>02 / SYSTEMS</span><h3>Make it work.</h3><p>Backends and real-time systems built around the way people actually use them.</p><div className="capability-visual visual-systems"><code>request → logic → result<span>_</span></code></div></FadeIn><FadeIn className="capability"><span>03 / OPEN SOURCE</span><h3>Make it better.</h3><p>Contributing fixes to tools developers rely on, including a merged contribution to GORM.</p><a href="https://github.com/go-gorm/gorm/pull/7492" target="_blank" rel="noopener noreferrer">View the contribution ↗</a></FadeIn></div></section>
+  <section className="home-ending wrap"><FadeIn><span className="eyebrow">LET’S BUILD SOMETHING</span><h2>Have an idea worth<br/>bringing to life?</h2><p>I’m always interested in useful problems and thoughtful projects.</p><a className="hero-button" href="mailto:eshanjogwar2@gmail.com">Get in touch <span>↗</span></a></FadeIn></section>
+ </div>;
+}
+function AboutSection({standalone=false}){const Heading=standalone ? 'h1' : 'h2';return <section className="about wrap" id="about"><div className="about-label eyebrow">A LITTLE ABOUT ME <span>✳</span></div><div className={standalone ? "about-content about-content-portrait" : "about-content"}><div className="about-copy"><Heading>Curious by nature.<br/><i>Builder by practice.</i></Heading><p>I’m a computer science student at IIIT Nagpur who enjoys turning ambiguous ideas into useful, working software. I care about the whole journey—from understanding a problem to building the systems and interfaces that solve it.</p><p>I work across frontend and backend, and I’m particularly interested in the decisions that make software clear, reliable and a pleasure to use.</p><p>Beyond my own projects, I’ve contributed to open source, including a merged fix to GORM’s update behaviour.</p><div className="about-links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Eshan-Jogwar">GITHUB ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/eshan-jogwar-365a13326">LINKEDIN ↗</a></div></div>{standalone && <figure className="about-portrait"><LoadingImage src="/eshan.webp" alt="Eshan Jogwar outdoors"/><figcaption>ESHAN JOGWAR · DEVELOPER &amp; BUILDER</figcaption></figure>}</div></section>}
 function About(){return <AboutSection standalone/>}
 
 const workDetails={
@@ -107,6 +150,7 @@ const revealTargets = [
 
 function useScrollReveals(pathname) {
   useEffect(() => {
+    if (pathname === '__experiment-home') return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const elements = [...document.querySelectorAll(revealTargets)]
       // A figure and its caption are one visual unit; avoid nested reveals.
@@ -143,7 +187,7 @@ function useScrollReveals(pathname) {
   }, [pathname]);
 }
 
-export function App(){const location=useLocation();useScrollReveals(location.pathname);useEffect(()=>{applySeo(location.pathname)},[location.pathname]);const lenisRef=useRef(null);useEffect(()=>{const lenis=new Lenis({autoRaf:true, syncTouch:false, stopInertiaOnNavigate:true});lenisRef.current=lenis;return ()=>{lenis.destroy();lenisRef.current=null}},[]);useEffect(()=>{const timer=setTimeout(()=>{const lenis=lenisRef.current;if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target) lenis?.scrollTo(target);}else if(lenis) lenis.scrollTo(0,{immediate:true});else window.scrollTo(0,0)},0);return ()=>clearTimeout(timer)},[location]);return <><Header/><main>{location.pathname==='/'?<Home/>:location.pathname==='/work'?<Work/>:location.pathname==='/about'?<About/>:location.pathname.startsWith('/projects/attendance/')?<AttendanceGuide/>:<Detail/>}</main><Footer/></>};
+export function App(){const location=useLocation();useScrollReveals(location.pathname === "/" ? "__experiment-home" : location.pathname);useEffect(()=>{applySeo(location.pathname)},[location.pathname]);const lenisRef=useRef(null);useEffect(()=>{const lenis=new Lenis({autoRaf:true, syncTouch:false, stopInertiaOnNavigate:true});lenisRef.current=lenis;return ()=>{lenis.destroy();lenisRef.current=null}},[]);useEffect(()=>{const timer=setTimeout(()=>{const lenis=lenisRef.current;if(location.hash){const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(target) lenis?.scrollTo(target);}else if(lenis) lenis.scrollTo(0,{immediate:true});else window.scrollTo(0,0)},0);return ()=>clearTimeout(timer)},[location]);return <><Header/><main>{location.pathname==='/'?<Home/>:location.pathname==='/work'?<Work/>:location.pathname==='/about'?<About/>:location.pathname.startsWith('/projects/attendance/')?<AttendanceGuide/>:<Detail/>}</main><Footer/></>};
 if (typeof document !== 'undefined') {
   const root = document.getElementById('root');
   const app = <BrowserRouter><App/></BrowserRouter>;
