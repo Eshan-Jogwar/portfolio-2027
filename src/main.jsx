@@ -147,7 +147,12 @@ function Home(){
   </section>
   <section className="showcase wrap" id="selected-work" ref={showcaseRef}><FadeIn className="showcase-heading"><span className="eyebrow">SELECTED WORK / 01—04</span><h2>Ideas are only the beginning.</h2><p>A closer look at the products I’ve built and the problems they solve.</p></FadeIn>
    <div className="showcase-tabs" role="group" aria-label="Featured projects">{projects.map((p,i)=><button key={p.id} aria-pressed={active===i} aria-controls="featured-project" id={'project-tab-'+i} onClick={()=>selectProject(i)}>{active===i && <motion.span className="showcase-tab-indicator" layoutId="showcase-tab-indicator" transition={reducedMotion ? {duration: 0} : {type: "spring", stiffness: 350, damping: 32}}/>}<span className="showcase-tab-label">{p.name}</span></button>)}</div>
-   <div className="showcase-panel" id="featured-project" aria-labelledby={'project-tab-'+active}>
+   <div className="showcase-mobile-selector" role="group" aria-label="Featured projects">
+    <button type="button" aria-label="Previous project" aria-controls="featured-project" onClick={()=>selectProject((active - 1 + projects.length) % projects.length)}>←</button>
+    <div className="showcase-mobile-name"><AnimatePresence mode="wait" initial={false}><motion.span key={project.id} initial={reducedMotion ? {opacity:0} : {opacity:0,y:8}} animate={{opacity:1,y:0}} exit={reducedMotion ? {opacity:0} : {opacity:0,y:-8}} transition={{duration:reducedMotion ? 0 : 0.2}}>{project.name}</motion.span></AnimatePresence></div>
+    <button type="button" aria-label="Next project" aria-controls="featured-project" onClick={()=>selectProject((active + 1) % projects.length)}>→</button>
+   </div>
+   <div className="showcase-panel" id="featured-project" aria-label={project.name}>
     <AnimatePresence mode="wait" initial={false}>
     <motion.div className="showcase-content" key={project.id} initial={reducedMotion ? {opacity: 0} : {opacity: 0, y: 12, filter: 'blur(4px)'}} animate={{opacity: 1, y: 0, filter: 'blur(0px)'}} exit={reducedMotion ? {opacity: 0} : {opacity: 0, y: -8, filter: 'blur(4px)'}} transition={{duration: reducedMotion ? 0.15 : 0.4, ease: 'easeInOut'}}>
     <div className="showcase-copy"><span className="eyebrow">{project.num} / {project.kind}</span><h3>{project.name}</h3><p>{project.desc}</p><span className="showcase-stack">{project.tags}</span><Link className="showcase-link" to={'/projects/'+project.id}>Explore the project <span>↗</span></Link></div>

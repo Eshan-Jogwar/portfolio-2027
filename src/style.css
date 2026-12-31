@@ -41,6 +41,8 @@ header nav{display:flex;align-items:center;justify-content:center}
 header nav a{white-space:nowrap;text-align:center}
 header nav a:last-child{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:520px){header{height:auto;flex-direction:column;justify-content:center}header nav{width:100%;flex-wrap:wrap;justify-content:center}}
+.showcase-mobile-selector{display:none}
+@media(max-width:700px){.showcase-tabs{display:none}.showcase-mobile-selector{display:flex;align-items:center;justify-content:center;gap:1rem;margin:3rem auto 2rem}.showcase-mobile-selector button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #383c39;border-radius:50%;background:transparent;color:#f5f5f5;font-size:1.1rem;cursor:pointer}.showcase-mobile-name{display:grid;place-items:center;min-width:0;min-height:44px;width:12rem;overflow:hidden;color:#f5f5f5;font-size:.9rem;font-weight:600;text-align:center}}
 
 .showcase-tabs button{position:relative;isolation:isolate}.showcase-tabs button[aria-pressed=true]{background:transparent;border-color:transparent}.showcase-tab-indicator{position:absolute;inset:0;background:#181a19;border:1px solid #383c39;border-radius:7px;z-index:-1;pointer-events:none}.showcase-tab-label{position:relative}
 
