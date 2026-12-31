@@ -142,7 +142,7 @@ function Home(){
  return <div className="experiment-home">
   <section className="profound-hero wrap">
    <HeroShader/>
-   <FadeIn className="hero-content"><span className="availability"><span/> SOFTWARE DEVELOPER · INDIA</span><h1>Software built for<br/><span>real people.</span></h1><p>Hi, I’m Eshan. I turn ideas into useful software, from interactive experiences to the systems behind them.</p><div className="hero-actions"><a className="hero-button" href="#selected-work">Explore my work <span>↗</span></a><Link className="hero-secondary" to="/about">A little about me <span>↗</span></Link></div></FadeIn>
+   <FadeIn className="hero-content"><span className="availability"><span/> SOFTWARE DEVELOPER · INDIA</span><h1>Software built for<br/><span>real people.</span></h1><p>Hi, I’m Eshan Jogwar. I turn ideas into useful software, from interactive experiences to the systems behind them.</p><div className="hero-actions"><a className="hero-button" href="#selected-work">Explore my work <span>↗</span></a><Link className="hero-secondary" to="/about">A little about me <span>↗</span></Link></div></FadeIn>
    <div className="hero-foot"><span>INDEPENDENT BUILDER & DEVELOPER</span><span>SCROLL TO EXPLORE ↓</span></div>
   </section>
   <section className="showcase wrap" id="selected-work" ref={showcaseRef}><FadeIn className="showcase-heading"><span className="eyebrow">SELECTED WORK / 01—04</span><h2>Ideas are only the beginning.</h2><p>A closer look at the products I’ve built and the problems they solve.</p></FadeIn>
